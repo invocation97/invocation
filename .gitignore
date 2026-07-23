@@ -7,3 +7,7 @@ build/
 *.zip
 /.mcp.json
 .claude/
+
+# Dev-only PHP tooling (PHPCS + WPCS). Installed via `npm run tools:install`.
+# Kept separate from the plugin's own vendor/, which IS committed and shipped.
+tools/vendor/
