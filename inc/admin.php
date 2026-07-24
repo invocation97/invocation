@@ -14,6 +14,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 const INVOCATION_ADMIN_SLUG = 'invocation';
 
 /**
+ * Version of the Automattic WordPress MCP proxy offered in the Claude Desktop
+ * configuration.
+ *
+ * Pinned deliberately: the snippet we hand users is fetched by `npx` at launch,
+ * so `@latest` would silently pull whatever is newest and could break their
+ * setup (or ship code we never tested) without any action on their part. Bump
+ * this after verifying the new version against the MCP endpoint.
+ *
+ * @see https://www.npmjs.com/package/@automattic/mcp-wordpress-remote
+ */
+const INVOCATION_WP_MCP_PROXY_VERSION = '0.3.5';
+
+/**
  * Register the top-level Invocation admin menu.
  */
 add_action(
@@ -118,7 +131,7 @@ function invocation_render_admin_page(): void {
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Invocation', 'invocation' ); ?></h1>
 
-		<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Invocation sections', 'invocation' ); ?>">
+		<nav class="nav-tab-wrapper wp-clearfix invocation-tabs" aria-label="<?php esc_attr_e( 'Invocation sections', 'invocation' ); ?>">
 			<?php foreach ( $tabs as $slug => $label ) : ?>
 				<a
 					href="<?php echo esc_url( admin_url( 'admin.php?page=' . INVOCATION_ADMIN_SLUG . '&tab=' . $slug ) ); ?>"
@@ -211,7 +224,8 @@ function invocation_render_connect_tab(): void {
 	);
 
 	$desktop_snippet = sprintf(
-		"{\n  \"mcpServers\": {\n    \"invocation\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@automattic/mcp-wordpress-remote@latest\"],\n      \"env\": {\n        \"WP_API_URL\": \"%s\",\n        \"WP_API_USERNAME\": \"%s\",\n        \"WP_API_PASSWORD\": \"PASTE-YOUR-APPLICATION-PASSWORD\"\n      }\n    }\n  }\n}",
+		"{\n  \"mcpServers\": {\n    \"invocation\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@automattic/mcp-wordpress-remote@%s\"],\n      \"env\": {\n        \"WP_API_URL\": \"%s\",\n        \"WP_API_USERNAME\": \"%s\",\n        \"WP_API_PASSWORD\": \"PASTE-YOUR-APPLICATION-PASSWORD\"\n      }\n    }\n  }\n}",
+		INVOCATION_WP_MCP_PROXY_VERSION,
 		$endpoint,
 		$username
 	);
@@ -291,8 +305,10 @@ function invocation_render_connect_tab(): void {
 				<button type="button" class="button button-secondary invocation-copy" data-copy-target=".invocation-code-snippet">
 					<?php esc_html_e( 'Copy snippet', 'invocation' ); ?>
 				</button>
-				<a class="button button-link" href="<?php echo esc_url( $guide_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'Full guide', 'invocation' ); ?>
+			</p>
+			<p class="invocation-note">
+				<a href="<?php echo esc_url( $guide_url ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'Read the full Claude Code guide', 'invocation' ); ?>
 				</a>
 			</p>
 		</div>

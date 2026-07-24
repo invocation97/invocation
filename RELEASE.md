@@ -85,6 +85,9 @@ gh release create vX.Y.Z invocation.zip --title "vX.Y.Z" --notes "…changelog�
 4. **Assets** (not in the plugin zip) go in the SVN `assets/` dir: `icon-256x256.png`, `banner-772x250.png`, `screenshot-1.png` … (referenced in readme's `== Screenshots ==`).
 5. Confirm the live `Stable tag` in trunk `readme.txt` matches the tag you created.
 
+### Pinned third-party versions
+- The Claude Desktop config offered on the **Connect** tab pins the Automattic MCP proxy via `INVOCATION_WP_MCP_PROXY_VERSION` in `inc/admin.php` (currently `0.3.5`). It is fetched by `npx` on the user's machine at launch, so `@latest` would let an untested release land in their setup unannounced. Before a release, check for a newer version, verify it against a real MCP endpoint, then bump the constant and the copy in `clients/claude-code/README.md`.
+
 ### Notes for WP.org
 - The **MCP Adapter** is **bundled** via Composer (loaded with the Jetpack Autoloader) — run `composer install` before packaging so `vendor/` is present. There are no external required plugins, so no `Requires Plugins` header is needed.
 - No secrets ship in the repo; keys are the user's, held by core Connectors.

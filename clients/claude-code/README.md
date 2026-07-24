@@ -96,7 +96,7 @@ or use the official proxy:
   "mcpServers": {
     "invocation": {
       "command": "npx",
-      "args": ["-y", "@automattic/mcp-wordpress-remote@latest"],
+      "args": ["-y", "@automattic/mcp-wordpress-remote@0.3.5"],
       "env": {
         "WP_API_URL": "https://my-site.com/wp-json/invocation/mcp",
         "WP_API_USERNAME": "your-username",
