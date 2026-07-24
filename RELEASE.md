@@ -100,7 +100,7 @@ Distributed separately from the WP plugin (it's **not** in the zip) — publishe
    /plugin marketplace add invocation97/invocation
    /plugin install invocation@invocation
    ```
-4. Connecting a site: `/invocation:connect` (or the **Invocation → Connect to Claude Code** admin panel, added in WP 0.2.2) creates an Application Password and writes `~/.config/invocation/sites.json`. The site needs Invocation active (the MCP Adapter is bundled).
+4. Connecting a site: `/invocation:connect` (or the **Invocation → Connect** admin tab, added in WP 0.2.2) creates an Application Password and writes `~/.config/invocation/sites.json`. The site needs Invocation active (the MCP Adapter is bundled).
 
 ## 8. Post-release
 

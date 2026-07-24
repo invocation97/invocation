@@ -70,110 +70,239 @@ add_action(
 		);
 		wp_set_script_translations( 'invocation-admin', 'invocation' );
 		wp_enqueue_style( 'wp-components' );
+
+		$style_path = INVOCATION_DIR . 'build/admin.css';
+		if ( file_exists( $style_path ) ) {
+			wp_enqueue_style(
+				'invocation-admin',
+				INVOCATION_URL . 'build/admin.css',
+				array( 'wp-components' ),
+				$asset['version'] ?? INVOCATION_VERSION
+			);
+		}
 	}
 );
 
+
 /**
- * Render the Invocation admin page: an AI-setup callout plus the React app mount.
+ * The admin page tabs, as slug => label.
+ *
+ * @return array<string, string>
+ */
+function invocation_admin_tabs(): array {
+	return array(
+		'brief'   => __( 'Site Brief', 'invocation' ),
+		'connect' => __( 'Connect', 'invocation' ),
+		'setup'   => __( 'Setup', 'invocation' ),
+	);
+}
+
+/**
+ * The currently selected admin tab, validated against the known tabs.
+ */
+function invocation_current_admin_tab(): string {
+	$tabs = invocation_admin_tabs();
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab switch, no state change.
+	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	return isset( $tabs[ $tab ] ) ? $tab : 'brief';
+}
+
+/**
+ * Render the Invocation admin page: a tabbed shell around the Site Brief app,
+ * the client connection guides, and the AI provider setup.
  */
 function invocation_render_admin_page(): void {
-	$ai_plugin_url  = admin_url( 'plugin-install.php?tab=plugin-information&plugin=ai' );
-	$connectors_url = admin_url( 'options-connectors.php' );
+	$tabs    = invocation_admin_tabs();
+	$current = invocation_current_admin_tab();
 	?>
 	<div class="wrap">
-		<div class="notice notice-info inline" style="margin: 16px 0; padding: 12px 16px;">
-			<p style="margin: 0 0 8px;">
-				<strong><?php esc_html_e( 'Set up AI', 'invocation' ); ?></strong>
-				&mdash; <?php esc_html_e( 'On-site generation runs through your own AI provider. Install the official WordPress AI plugin, then open Connectors to add a provider (OpenAI, Anthropic, or Google) and your API key.', 'invocation' ); ?>
-			</p>
-			<p style="margin: 0;">
-				<a class="button button-secondary" href="<?php echo esc_url( $ai_plugin_url ); ?>"><?php esc_html_e( 'Install the AI plugin', 'invocation' ); ?></a>
-				<a class="button button-secondary" href="<?php echo esc_url( $connectors_url ); ?>"><?php esc_html_e( 'Open Connectors', 'invocation' ); ?></a>
-			</p>
-		</div>
-		<?php invocation_render_connect_panel(); ?>
+		<h1><?php esc_html_e( 'Invocation', 'invocation' ); ?></h1>
+
+		<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Invocation sections', 'invocation' ); ?>">
+			<?php foreach ( $tabs as $slug => $label ) : ?>
+				<a
+					href="<?php echo esc_url( admin_url( 'admin.php?page=' . INVOCATION_ADMIN_SLUG . '&tab=' . $slug ) ); ?>"
+					class="nav-tab<?php echo $slug === $current ? ' nav-tab-active' : ''; ?>"
+					<?php echo $slug === $current ? ' aria-current="page"' : ''; ?>
+				><?php echo esc_html( $label ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+
+		<?php
+		switch ( $current ) {
+			case 'connect':
+				invocation_render_connect_tab();
+				break;
+			case 'setup':
+				invocation_render_setup_tab();
+				break;
+			default:
+				invocation_render_brief_tab();
+				break;
+		}
+		?>
+	</div>
+	<?php
+}
+
+/**
+ * Site Brief tab — mount point for the React app.
+ */
+function invocation_render_brief_tab(): void {
+	?>
+	<div class="invocation-panel">
 		<div id="invocation-admin-root"></div>
 	</div>
 	<?php
 }
 
 /**
- * Render the "Connect to Claude Code" panel: the MCP endpoint URL, a native
- * Application Password authorization link, and a copy-ready sites.json snippet
- * for the Invocation Claude Code plugin.
+ * Setup tab — pointers to the WordPress AI plugin and Connectors, where the
+ * user's own provider key lives.
  */
-function invocation_render_connect_panel(): void {
+function invocation_render_setup_tab(): void {
+	$ai_plugin_url  = admin_url( 'plugin-install.php?tab=plugin-information&plugin=ai' );
+	$connectors_url = admin_url( 'options-connectors.php' );
+	?>
+	<div class="invocation-panel">
+		<p class="invocation-intro">
+			<?php esc_html_e( 'On-site generation runs through your own AI provider. Install the official WordPress AI plugin, then open Connectors to add a provider (OpenAI, Anthropic, or Google) and your API key.', 'invocation' ); ?>
+		</p>
+
+		<div class="invocation-section">
+			<h2 class="invocation-section__title"><?php esc_html_e( 'AI provider', 'invocation' ); ?></h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'Required for the editor sidebar, Refine, and the generate tools. Reading context and saving pages work without it.', 'invocation' ); ?>
+			</p>
+			<p class="invocation-actions">
+				<a class="button button-secondary" href="<?php echo esc_url( $ai_plugin_url ); ?>"><?php esc_html_e( 'Install the AI plugin', 'invocation' ); ?></a>
+				<a class="button button-secondary" href="<?php echo esc_url( $connectors_url ); ?>"><?php esc_html_e( 'Open Connectors', 'invocation' ); ?></a>
+			</p>
+		</div>
+
+		<div class="invocation-section">
+			<h2 class="invocation-section__title"><?php esc_html_e( 'Using Claude instead', 'invocation' ); ?></h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'If you drive this site from Claude, Claude composes the layouts on your Claude subscription and Invocation only reads context and saves pages — so no provider key is needed here. See the Connect tab.', 'invocation' ); ?>
+			</p>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Connect tab — how to drive this site from a Claude client.
+ *
+ * Claude Desktop leads because it is the least technical route that actually
+ * works today: a JSON block with credentials, no repository or CLI. claude.ai
+ * connectors are deliberately not documented as a path — they authenticate over
+ * OAuth, which the WordPress REST API (and so this MCP endpoint) does not speak.
+ */
+function invocation_render_connect_tab(): void {
 	$endpoint = rest_url( 'invocation/mcp' );
 	$user     = wp_get_current_user();
 	$username = $user->exists() ? $user->user_login : 'your-wp-username';
 
-	// A stable, recognizable name for the generated Application Password.
-	$app_name      = __( 'Claude Code — Invocation', 'invocation' );
+	$app_name      = __( 'Claude — Invocation', 'invocation' );
 	$authorize_url = add_query_arg(
 		'app_name',
 		rawurlencode( $app_name ),
 		admin_url( 'authorize-application.php' )
 	);
 
-	// The copy-ready registry entry. The password stays a placeholder — it is
-	// shown once, on the authorization screen, and pasted by the user.
-	$snippet = sprintf(
-		"{\n  \"%s\": {\n    \"url\": \"%s\",\n    \"user\": \"%s\",\n    \"appPassword\": \"xxxx xxxx xxxx xxxx xxxx xxxx\"\n  }\n}",
-		'my-site',
+	$desktop_snippet = sprintf(
+		"{\n  \"mcpServers\": {\n    \"invocation\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@automattic/mcp-wordpress-remote@latest\"],\n      \"env\": {\n        \"WP_API_URL\": \"%s\",\n        \"WP_API_USERNAME\": \"%s\",\n        \"WP_API_PASSWORD\": \"PASTE-YOUR-APPLICATION-PASSWORD\"\n      }\n    }\n  }\n}",
 		$endpoint,
 		$username
 	);
 
-	$readme_url = 'https://github.com/invocation97/invocation/tree/main/clients/claude-code';
+	$code_snippet = sprintf(
+		"{\n  \"my-site\": {\n    \"url\": \"%s\",\n    \"user\": \"%s\",\n    \"appPassword\": \"PASTE-YOUR-APPLICATION-PASSWORD\"\n  }\n}",
+		$endpoint,
+		$username
+	);
+
+	$guide_url = 'https://github.com/invocation97/invocation/tree/main/clients/claude-code';
 	?>
-	<div class="card" style="max-width: none; margin: 16px 0; padding: 4px 16px 16px;">
-		<h2 style="margin-top: 12px;"><?php esc_html_e( 'Connect to Claude Code', 'invocation' ); ?></h2>
-		<p style="margin: 0 0 12px; max-width: 46rem;">
-			<?php esc_html_e( 'Drive this site from Claude Code — generate, fill, and refine on-theme layouts over MCP. Install the Invocation plugin in Claude Code, then register this site.', 'invocation' ); ?>
+	<div class="invocation-panel">
+		<p class="invocation-intro">
+			<?php esc_html_e( 'Drive this site from Claude — generate, fill, and refine on-theme layouts, and save them as pages. Claude does the writing on your Claude subscription; this site supplies the theme, patterns, media, and links.', 'invocation' ); ?>
 		</p>
 
-		<p style="margin: 0 0 4px;"><strong><?php esc_html_e( '1. Install the plugin in Claude Code', 'invocation' ); ?></strong></p>
-		<pre style="background:#f6f7f7; padding:10px 12px; margin:0 0 16px; overflow:auto;"><code>/plugin marketplace add invocation97/invocation
-/plugin install invocation@invocation</code></pre>
+		<div class="invocation-section">
+			<h2 class="invocation-section__title"><?php esc_html_e( 'Step 1 — Create an Application Password', 'invocation' ); ?></h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'Both clients below sign in with a WordPress Application Password. Create one now — it is shown only once, so copy it before leaving the screen.', 'invocation' ); ?>
+			</p>
+			<?php if ( wp_is_application_passwords_available() ) : ?>
+				<p class="invocation-actions">
+					<a class="button button-primary" href="<?php echo esc_url( $authorize_url ); ?>">
+						<?php esc_html_e( 'Create password', 'invocation' ); ?>
+					</a>
+				</p>
+			<?php else : ?>
+				<div class="notice notice-warning inline">
+					<p><?php esc_html_e( 'Application Passwords are unavailable on this site. They require HTTPS (or a recognized local environment). Enable HTTPS, then reload this page.', 'invocation' ); ?></p>
+				</div>
+			<?php endif; ?>
+			<p class="invocation-note">
+				<?php
+				printf(
+					/* translators: %s: this site's MCP endpoint URL. */
+					esc_html__( 'This site\'s MCP endpoint is %s', 'invocation' ),
+					'<code>' . esc_html( $endpoint ) . '</code>'
+				);
+				?>
+			</p>
+		</div>
 
-		<p style="margin: 0 0 4px;"><strong><?php esc_html_e( '2. Create an Application Password', 'invocation' ); ?></strong></p>
-		<?php if ( wp_is_application_passwords_available() ) : ?>
-			<p style="margin: 0 0 8px;">
-				<a class="button button-primary" href="<?php echo esc_url( $authorize_url ); ?>">
-					<?php esc_html_e( 'Authorize Claude Code', 'invocation' ); ?>
+		<div class="invocation-section">
+			<h2 class="invocation-section__title">
+				<?php esc_html_e( 'Step 2 — Claude Desktop', 'invocation' ); ?>
+				<span class="invocation-badge"><?php esc_html_e( 'Easiest', 'invocation' ); ?></span>
+			</h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'In Claude Desktop, open Settings → Developer → Edit Config, then paste this into claude_desktop_config.json and restart Claude Desktop. Requires Node.js on your computer.', 'invocation' ); ?>
+			</p>
+			<textarea class="invocation-field invocation-desktop-snippet" readonly rows="14"><?php echo esc_textarea( $desktop_snippet ); ?></textarea>
+			<p class="invocation-actions">
+				<button type="button" class="button button-secondary invocation-copy" data-copy-target=".invocation-desktop-snippet">
+					<?php esc_html_e( 'Copy configuration', 'invocation' ); ?>
+				</button>
+			</p>
+			<p class="invocation-note">
+				<?php esc_html_e( 'Replace PASTE-YOUR-APPLICATION-PASSWORD with the password from step 1, keeping its spaces.', 'invocation' ); ?>
+			</p>
+		</div>
+
+		<div class="invocation-section">
+			<h2 class="invocation-section__title"><?php esc_html_e( 'Step 2 (alternative) — Claude Code', 'invocation' ); ?></h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'For the terminal, and for managing many sites at once. Install the plugin, then run /invocation:connect and follow the prompts — it writes and verifies the entry for you.', 'invocation' ); ?>
+			</p>
+			<pre class="invocation-code"><code>/plugin marketplace add invocation97/invocation
+/plugin install invocation@invocation
+/invocation:connect</code></pre>
+			<p class="invocation-note">
+				<?php esc_html_e( 'Prefer to set it up by hand? Add this to ~/.config/invocation/sites.json:', 'invocation' ); ?>
+			</p>
+			<textarea class="invocation-field invocation-code-snippet" readonly rows="7"><?php echo esc_textarea( $code_snippet ); ?></textarea>
+			<p class="invocation-actions">
+				<button type="button" class="button button-secondary invocation-copy" data-copy-target=".invocation-code-snippet">
+					<?php esc_html_e( 'Copy snippet', 'invocation' ); ?>
+				</button>
+				<a class="button button-link" href="<?php echo esc_url( $guide_url ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'Full guide', 'invocation' ); ?>
 				</a>
-				<span class="description" style="margin-left: 8px;">
-					<?php esc_html_e( 'Opens the WordPress authorization screen. Approve it, then copy the generated password — it is shown only once.', 'invocation' ); ?>
-				</span>
 			</p>
-		<?php else : ?>
-			<p class="notice notice-warning inline" style="margin: 0 0 12px; padding: 8px 12px;">
-				<?php esc_html_e( 'Application Passwords are unavailable on this site. They require HTTPS (or a recognized local environment). Enable HTTPS, then reload this page.', 'invocation' ); ?>
-			</p>
-		<?php endif; ?>
+		</div>
 
-		<p style="margin: 12px 0 4px;"><strong><?php esc_html_e( '3. Register this site', 'invocation' ); ?></strong></p>
-		<p style="margin: 0 0 8px; max-width: 46rem;">
-			<?php
-			printf(
-				/* translators: %s: the /invocation:connect command name. */
-				esc_html__( 'In Claude Code, run %s and paste the password when asked — it writes the entry below for you. Or add it manually to ~/.config/invocation/sites.json:', 'invocation' ),
-				'<code>/invocation:connect</code>'
-			);
-			?>
-		</p>
-		<textarea class="invocation-connect-snippet" readonly rows="7" style="width:100%; max-width:46rem; font-family:monospace; font-size:12px;"><?php echo esc_textarea( $snippet ); ?></textarea>
-		<p style="margin: 6px 0 0;">
-			<button type="button" class="button button-secondary invocation-copy" data-copy-target=".invocation-connect-snippet">
-				<?php esc_html_e( 'Copy snippet', 'invocation' ); ?>
-			</button>
-			<a class="button button-link" href="<?php echo esc_url( $readme_url ); ?>" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'Full connection guide', 'invocation' ); ?>
-			</a>
-		</p>
-		<p class="description" style="margin: 10px 0 0; max-width: 46rem;">
-			<?php esc_html_e( 'The "my-site" key is the name you will use in conversation ("build a pricing page on my-site"). Change it to anything memorable. This file holds credentials — keep it out of version control.', 'invocation' ); ?>
-		</p>
+		<div class="invocation-section">
+			<h2 class="invocation-section__title"><?php esc_html_e( 'What about claude.ai?', 'invocation' ); ?></h2>
+			<p class="invocation-section__desc">
+				<?php esc_html_e( 'Adding this site as a custom connector on claude.ai is not possible yet. Custom connectors sign in with OAuth, which the WordPress REST API does not support — it uses Application Passwords. Support is planned; until then, use Claude Desktop above.', 'invocation' ); ?>
+			</p>
+		</div>
 	</div>
 	<?php
 }

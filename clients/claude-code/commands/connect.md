@@ -15,13 +15,13 @@ Ask the user for (unless already given in the arguments or conversation):
 
 ## 2. Get an Application Password
 
-Tell the user to open the site's Invocation admin page and use the **Connect to Claude Code** panel:
+Tell the user to open the site's Invocation admin page and use the **Connect** tab:
 
-> `‹SITE URL›/wp-admin/admin.php?page=invocation` → **Authorize Claude Code**
+> `‹SITE URL›/wp-admin/admin.php?page=invocation` → **Create password**
 
 That opens WordPress's native authorization screen; after they approve it, WordPress shows the generated password **once**. Ask them to paste it here.
 
-- If they can't find the panel, the direct link is `‹SITE URL›/wp-admin/authorize-application.php?app_name=Claude%20Code%20%E2%80%94%20Invocation`.
+- If they can't find the panel, the direct link is `‹SITE URL›/wp-admin/authorize-application.php?app_name=Claude%20%E2%80%94%20Invocation`.
 - Also ask for their **WordPress username** if it isn't already known (the Connect panel shows it pre-filled in the snippet).
 
 Application Passwords are usually formatted like `xxxx xxxx xxxx xxxx xxxx xxxx` (six groups). Keep the spaces — they're part of the password.

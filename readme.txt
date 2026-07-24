@@ -22,7 +22,7 @@ Features:
 * Uses real media and real internal links — never invented URLs.
 * A Site Brief that keeps every generation on-brand.
 * A built-in MCP server — drive everything from AI agents like Claude Code, with no extra plugin to install.
-* A "Connect to Claude Code" panel that walks you through linking the site in a couple of clicks.
+* A Connect tab that links the site to Claude Desktop or Claude Code in a couple of clicks.
 
 Everything runs on your server. No external service, database, or Docker required. Capabilities are registered as WordPress Abilities, so they are also available over REST and to MCP agents.
 
@@ -42,7 +42,8 @@ Review the terms and privacy policy of whichever AI provider you connect before 
 == Changelog ==
 
 = 0.2.2 =
-* Add a "Connect to Claude Code" panel to the Invocation admin page: it shows this site's MCP endpoint, a one-click Application Password authorization, and a copy-ready registry snippet for the Invocation Claude Code plugin.
+* Reorganize the admin page into tabs (Site Brief, Connect, Setup) with consistent spacing and a single content width.
+* Add a Connect tab: one-click Application Password creation, this site's MCP endpoint, and copy-ready configuration for Claude Desktop and Claude Code.
 
 = 0.2.1 =
 * Security: saving a pattern with categories now also checks the wp_pattern_category taxonomy capabilities (assign_terms to assign, edit_terms to create new categories).

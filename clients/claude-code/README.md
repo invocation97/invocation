@@ -4,6 +4,8 @@ Drive one or **many** WordPress sites running [Invocation](https://github.com/in
 
 The plugin ships the **Invocation Fleet Hub** (`hub.js`), a zero-dependency MCP server that reads a registry of your sites and routes every tool call to the site you name. One plugin, one tool set, unlimited sites — ideal for agencies maintaining a fleet of client sites.
 
+> **Just one site, or prefer a GUI?** Use **Claude Desktop** instead — open **Invocation → Connect** in wp-admin and paste the generated block into `claude_desktop_config.json`. No marketplace, no CLI. This plugin is the better choice for many sites or terminal-based work.
+
 ## Prerequisites (on each WordPress site)
 
 1. WordPress **7.0+**.
@@ -31,7 +33,7 @@ Requires Node 18+ on the machine running Claude Code.
 /invocation:connect
 ```
 
-It asks for the site URL, points you at the site's **Invocation → Connect to Claude Code** panel to create an Application Password, then writes and verifies the registry entry for you. Run it once per site. (Claude will also start this flow on its own if you just say "connect my site blog.example.com".)
+It asks for the site URL, points you at the site's **Invocation → Connect** tab to create an Application Password, then writes and verifies the registry entry for you. Run it once per site. (Claude will also start this flow on its own if you just say "connect my site blog.example.com".)
 
 ### The manual way
 
@@ -44,7 +46,7 @@ Create `~/.config/invocation/sites.json` (see `sites.example.json`):
 }
 ```
 
-Get the Application Password from each site's **Invocation** admin page → **Connect to Claude Code** (or *Users → Profile → Application Passwords*). The Connect panel there shows a copy-ready snippet with your endpoint URL and username already filled in.
+Get the Application Password from each site's **Invocation** admin page → **Connect** (or *Users → Profile → Application Passwords*). The Connect panel there shows a copy-ready snippet with your endpoint URL and username already filled in.
 
 - The key is the **site name** you'll use in conversation ("create a pricing page on client-shop").
 - `url` is the site origin; the hub appends the endpoint path. Paste a full endpoint URL instead (anything containing `/invocation/mcp` or `rest_route=`) for non-pretty-permalink or unusual setups.

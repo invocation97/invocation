@@ -1,0 +1,164 @@
+/**
+ * Invocation admin styles.
+ *
+ * One content measure, one spacing scale, shared by the server-rendered tabs
+ * (Connect / Setup) and the React Site Brief app — previously each carried its
+ * own ad-hoc inline styles, which is why widths and gaps disagreed.
+ */
+
+:root {
+	--invocation-measure: 780px;
+	--invocation-gap: 16px;
+	--invocation-gap-lg: 24px;
+}
+
+/* Tab panel wrapper: consistent breathing room under the nav tabs. */
+.invocation-panel {
+	margin-top: var(--invocation-gap-lg);
+	max-width: var(--invocation-measure);
+}
+
+.invocation-panel > :first-child {
+	margin-top: 0;
+}
+
+.invocation-panel > :last-child {
+	margin-bottom: 0;
+}
+
+/* Intro copy at the top of a tab. */
+.invocation-intro {
+	margin: 0 0 var(--invocation-gap-lg);
+	font-size: 14px;
+	line-height: 1.6;
+	color: #50575e;
+}
+
+/* A titled section within a tab. */
+.invocation-section {
+	margin: 0 0 var(--invocation-gap-lg);
+	padding: 0 0 var(--invocation-gap-lg);
+	border-bottom: 1px solid #dcdcde;
+}
+
+.invocation-section:last-child {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.invocation-section__title {
+	margin: 0 0 4px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.invocation-section__desc {
+	margin: 0 0 12px;
+	color: #50575e;
+}
+
+/* Numbered steps inside a guide. */
+.invocation-step {
+	margin: 0 0 var(--invocation-gap);
+}
+
+.invocation-step:last-child {
+	margin-bottom: 0;
+}
+
+.invocation-step__label {
+	display: block;
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+
+/* Code + copyable fields. */
+.invocation-code,
+.invocation-field {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0 0 8px;
+	padding: 10px 12px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	font-family: Menlo, Consolas, monaco, monospace;
+	font-size: 12px;
+	line-height: 1.6;
+	color: #1d2327;
+	overflow-x: auto;
+	white-space: pre;
+}
+
+.invocation-field {
+	resize: vertical;
+	white-space: pre;
+}
+
+.invocation-field:focus {
+	border-color: #3858e9;
+	box-shadow: 0 0 0 1px #3858e9;
+	outline: 2px solid transparent;
+}
+
+/* Button row under a snippet. */
+.invocation-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+/* Small print. */
+.invocation-note {
+	margin: 8px 0 0;
+	color: #646970;
+	font-size: 13px;
+}
+
+/* Inline "recommended" / status pill. */
+.invocation-badge {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 1px 8px;
+	border-radius: 9px;
+	background: #edeff9;
+	color: #2145e6;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	vertical-align: middle;
+}
+
+/* Site Brief (React) — match the same measure and rhythm as the other tabs. */
+.invocation-brief {
+	max-width: var(--invocation-measure);
+}
+
+.invocation-brief .components-card + .components-card {
+	margin-top: var(--invocation-gap);
+}
+
+.invocation-brief__header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: var(--invocation-gap);
+	margin: 0 0 var(--invocation-gap-lg);
+}
+
+/* The intro sits beside the action button here, so it carries no bottom gap. */
+.invocation-brief__header .invocation-intro {
+	flex: 1 1 320px;
+	margin-bottom: 0;
+}
+
+.invocation-brief__footer {
+	margin-top: var(--invocation-gap);
+}
