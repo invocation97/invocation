@@ -257,3 +257,38 @@ const root = document.getElementById( 'invocation-admin-root' );
 if ( root ) {
 	createRoot( root ).render( <SiteBriefApp /> );
 }
+
+// Select-all on click for the readonly snippet field in the Connect panel.
+document
+	.querySelectorAll( '.invocation-connect-snippet' )
+	.forEach( ( field ) => {
+		field.addEventListener( 'click', () => field.select() );
+	} );
+
+// Wire the "Copy snippet" buttons in the server-rendered Connect panel.
+document.querySelectorAll( '.invocation-copy' ).forEach( ( button ) => {
+	button.addEventListener( 'click', async () => {
+		const target = document.querySelector(
+			button.getAttribute( 'data-copy-target' )
+		);
+		if ( ! target ) {
+			return;
+		}
+		const text = target.value ?? target.textContent ?? '';
+		try {
+			await navigator.clipboard.writeText( text );
+		} catch ( e ) {
+			// Clipboard API unavailable (e.g. non-secure context): fall back to
+			// selecting the field so the user can copy manually.
+			if ( typeof target.select === 'function' ) {
+				target.select();
+			}
+			return;
+		}
+		const original = button.textContent;
+		button.textContent = __( 'Copied!', 'invocation' );
+		setTimeout( () => {
+			button.textContent = original;
+		}, 1500 );
+	} );
+} );

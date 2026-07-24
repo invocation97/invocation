@@ -41,8 +41,8 @@ Run **Plugin Check** against the packaged file set (this is what reviewers run).
 ```bash
 docker compose run --rm --user 33:33 -e HOME=/tmp wpcli \
   wp plugin check invocation --format=csv \
-  --exclude-files=.gitignore,README.md,docker-compose.yml,package.json,package-lock.json,invocation.zip \
-  --exclude-directories=node_modules,src,clients
+  --exclude-files=.gitignore,.eslintignore,.eslintrc.json,.prettierignore,.prettierrc.js,.editorconfig,.DS_Store,.mcp.json,.env,README.md,CLAUDE.md,RELEASE.md,CONTRIBUTING.md,SECURITY.md,docker-compose.yml,package.json,package-lock.json,composer.lock,invocation.zip,phpcs.xml.dist \
+  --exclude-directories=node_modules,src,clients,tools,.claude,.claude-plugin,.github,.vscode,assets
 ```
 
 Expected: `No errors found.` Fix anything reported before continuing.
@@ -91,16 +91,16 @@ gh release create vX.Y.Z invocation.zip --title "vX.Y.Z" --notes "…changelog�
 
 ## 7. Claude Code plugin (companion, in `clients/claude-code/`)
 
-This is distributed separately from the WP plugin (it's not in the zip).
+Distributed separately from the WP plugin (it's **not** in the zip) — published via the marketplace manifest at the **repo root**, `/.claude-plugin/marketplace.json`, whose single plugin entry has `"source": "./clients/claude-code"`. Relative sources resolve against the marketplace root (the repo root), and `/plugin marketplace add invocation97/invocation` fetches that root manifest.
 
-1. Keep `clients/claude-code/.claude-plugin/plugin.json` `version` in sync with the WP plugin (or version it independently).
-2. Users install it from this repo:
+1. Version it independently in `clients/claude-code/.claude-plugin/plugin.json` (currently 0.3.0). Commands (`commands/*.md`) and skills (`skills/*/SKILL.md`) are auto-discovered — no need to list them in `plugin.json`.
+2. Validate before publishing: `claude plugin validate ./clients/claude-code --strict`.
+3. Publishing = push to `main` (and optionally `git tag`); users refresh with `/plugin marketplace update`. Install:
    ```
    /plugin marketplace add invocation97/invocation
    /plugin install invocation@invocation
    ```
-   For that to resolve, ensure a `.claude-plugin/marketplace.json` is discoverable at the path the marketplace points to (currently under `clients/claude-code/`). For public GitHub install you may move/copy the marketplace manifest to the repo root, or host the Claude plugin in its own repo.
-3. It requires the site to have Invocation + the MCP Adapter active and an Application Password.
+4. Connecting a site: `/invocation:connect` (or the **Invocation → Connect to Claude Code** admin panel, added in WP 0.2.2) creates an Application Password and writes `~/.config/invocation/sites.json`. The site needs Invocation active (the MCP Adapter is bundled).
 
 ## 8. Post-release
 

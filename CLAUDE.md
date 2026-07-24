@@ -60,6 +60,8 @@ Nothing is persisted by generation — the caller (editor, REST, or MCP agent) d
 
 **MCP** (`inc/mcp.php`): registers one server exposing the abilities listed in `invocation_mcp_abilities()` as `invocation-<ability>` tools at `/wp-json/invocation/mcp`. To expose a new ability over MCP, add it to that list. Client config for Claude Code lives in `clients/claude-code/`.
 
+**Claude Code plugin** (`clients/claude-code/`): a companion, *not* shipped in the WP zip. It bundles the **Fleet Hub** (`hub.js`), a zero-dependency stdio MCP server that routes each tool to one of many sites listed in `~/.config/invocation/sites.json` (override: `INVOCATION_SITES_FILE`), adding a required `site` argument to every tool. It is published through the **repo-root** `/.claude-plugin/marketplace.json` (`"source": "./clients/claude-code"`) — the manifest must stay at the repo root or `/plugin marketplace add invocation97/invocation` won't resolve. Commands and skills are auto-discovered from `commands/` and `skills/`. Onboarding is `/invocation:connect`, mirrored by the `invocation-connect` skill, and backed by the **Connect to Claude Code** panel in `inc/admin.php` (`invocation_render_connect_panel()`), which surfaces `rest_url('invocation/mcp')`, a native `authorize-application.php` link, and a copy-ready registry snippet.
+
 **Capability gate:** the generative abilities use `invocation_generation_capability()` (default `edit_posts`, filter `invocation_generation_capability`) so owners can restrict who spends AI budget. Other abilities gate on the relevant native cap (`upload_files`, `manage_options`, per-post `edit_post`).
 
 ### Layout of `inc/`

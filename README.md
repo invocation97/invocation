@@ -71,7 +71,16 @@ Invocation bundles the official WordPress MCP Adapter and registers an MCP serve
 
 Tools are named `invocation-<ability>` (e.g. `invocation-generate-layout`). Authenticate with a WordPress **Application Password**. This lets an agent in **Claude Code**, Claude Desktop, Cursor, etc. generate *and persist* whole pages end-to-end (`generate-layout` → `create-page`).
 
-A ready-to-use **Claude Code plugin** lives in [`clients/claude-code/`](clients/claude-code/) — see its README for install.
+### Claude Code plugin
+
+A ready-to-use **Claude Code plugin** lives in [`clients/claude-code/`](clients/claude-code/). Install it from this repo's marketplace:
+
+```
+/plugin marketplace add invocation97/invocation
+/plugin install invocation@invocation
+```
+
+Then connect this site with `/invocation:connect` — or open **Invocation → Connect to Claude Code** in wp-admin for a one-click Application Password and a copy-ready registry snippet. One install drives any number of sites via the bundled Fleet Hub; see the [client README](clients/claude-code/) for details.
 
 ## Editor experience
 

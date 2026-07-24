@@ -25,6 +25,16 @@ Requires Node 18+ on the machine running Claude Code.
 
 ## Register your sites
 
+### The easy way: `/invocation:connect`
+
+```
+/invocation:connect
+```
+
+It asks for the site URL, points you at the site's **Invocation → Connect to Claude Code** panel to create an Application Password, then writes and verifies the registry entry for you. Run it once per site. (Claude will also start this flow on its own if you just say "connect my site blog.example.com".)
+
+### The manual way
+
 Create `~/.config/invocation/sites.json` (see `sites.example.json`):
 
 ```json
@@ -33,6 +43,8 @@ Create `~/.config/invocation/sites.json` (see `sites.example.json`):
   "client-shop": { "url": "https://shop.client.com",   "user": "agency-bot", "appPassword": "xxxx xxxx xxxx xxxx" }
 }
 ```
+
+Get the Application Password from each site's **Invocation** admin page → **Connect to Claude Code** (or *Users → Profile → Application Passwords*). The Connect panel there shows a copy-ready snippet with your endpoint URL and username already filled in.
 
 - The key is the **site name** you'll use in conversation ("create a pricing page on client-shop").
 - `url` is the site origin; the hub appends the endpoint path. Paste a full endpoint URL instead (anything containing `/invocation/mcp` or `rest_route=`) for non-pretty-permalink or unusual setups.
