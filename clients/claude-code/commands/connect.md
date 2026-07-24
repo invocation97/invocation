@@ -44,7 +44,9 @@ The registry is `~/.config/invocation/sites.json`, unless `INVOCATION_SITES_FILE
 Confirm it actually works before declaring success:
 
 1. Call the hub's `list-sites` tool and check the new name appears.
-2. Call `invocation-get-theme-context` with `site: "‹name›"`. A real theme payload (colors/fonts) means it's connected.
+2. Call `check-site` with `site: "‹name›"`. Success reports how many tools the site offers, and refreshes the tool list so that site's `invocation-*` tools become available in this session.
+
+Use `check-site` rather than one of the `invocation-*` tools here: before a site is registered the hub only advertises `list-sites` and `check-site`, so the per-site tools may not exist yet at this point in the conversation.
 
 If verification fails, map the error and fix it rather than guessing:
 
@@ -55,4 +57,6 @@ If verification fails, map the error and fix it rather than guessing:
 
 ## 5. Wrap up
 
-Tell the user the site is connected and that the new name may only appear in tool schemas after a `/mcp` reconnect (or restarting Claude Code) — but tool calls naming the site work immediately. Show them an example: *"On ‹name›, generate a hero section matching the theme."*
+Tell the user the site is connected and show an example of using it: *"On ‹name›, generate a hero section matching the theme."*
+
+A successful `check-site` refreshes the tool list automatically, so the site's tools should be usable straight away. If they still do not appear, a `/mcp` reconnect (or restarting Claude Code) will pick them up.

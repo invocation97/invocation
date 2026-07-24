@@ -51,15 +51,14 @@ Get the Application Password from each site's **Invocation** admin page → **Co
 - The key is the **site name** you'll use in conversation ("create a pricing page on client-shop").
 - `url` is the site origin; the hub appends the endpoint path. Paste a full endpoint URL instead (anything containing `/invocation/mcp` or `rest_route=`) for non-pretty-permalink or unusual setups.
 - To keep the registry elsewhere, set `INVOCATION_SITES_FILE=/path/to/sites.json` in your environment.
-- Adding a site later = adding one JSON entry. Tool calls pick it up immediately; restart (or `/mcp` reconnect) to refresh the `site` name list shown in tool schemas.
+- Adding a site later = adding one JSON entry. Run `check-site` on the new name and the hub refreshes its tool list in place, so no restart is needed.
 
 Keep this file out of git — it holds credentials. `chmod 600` it.
 
 ## Use it
 
-Restart Claude Code, then:
-
 - `list-sites` — see what's registered.
+- `check-site` — verify a site is reachable and its credentials work.
 - Every Invocation tool (`invocation-create-page`, `invocation-get-theme-context`, …) takes a required `site` argument, so you can just say things like:
   - *"On **blog**, generate a three-card pricing section matching the theme and add it to the Pricing page."*
   - *"Create the same 'Summer sale' landing page on **blog** and **client-shop**, adapted to each site's theme."*
@@ -67,7 +66,7 @@ Restart Claude Code, then:
 
 ## Tools
 
-`list-sites`, plus per site: `invocation-generate-layout`, `invocation-refine-block`, `invocation-list-patterns`, `invocation-search-media`, `invocation-search-internal-links`, `invocation-get-theme-context`, `invocation-list-blocks`, `invocation-gather-site-context`, `invocation-create-page`, `invocation-update-page`, `invocation-save-pattern`, `invocation-list-templates`.
+`list-sites` and `check-site` (always available, even before any site is registered), plus per site: `invocation-generate-layout`, `invocation-refine-block`, `invocation-list-patterns`, `invocation-search-media`, `invocation-search-internal-links`, `invocation-get-theme-context`, `invocation-list-blocks`, `invocation-gather-site-context`, `invocation-create-page`, `invocation-update-page`, `invocation-save-pattern`, `invocation-list-templates`.
 
 The hub fetches the tool list live from your sites, so new abilities in future Invocation versions appear automatically.
 
