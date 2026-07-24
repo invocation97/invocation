@@ -66,6 +66,8 @@ Nothing is persisted by generation — the caller (editor, REST, or MCP agent) d
 
 The Claude Desktop snippet pins the Automattic proxy via `INVOCATION_WP_MCP_PROXY_VERSION`; it runs on the user's machine via `npx`, so never use `@latest` there.
 
+**Testing the Claude Code plugin.** `claude plugin validate` only checks manifest shape. To exercise it, point a marketplace at the working tree (`claude plugin marketplace add /abs/path/to/repo`), then after each change bump `plugin.json` `version` and run `claude plugin marketplace update invocation && claude plugin update invocation@invocation` — `plugin update` no-ops if the version is unchanged, and `.mcp.json`/MCP servers only reload on restart. Always test the **fresh-user state too** (`CLAUDE_CONFIG_DIR=$(mktemp -d)`, no `sites.json`): `hub.js` must advertise `list-sites` and `check-site` and must never let `tools/list` fail, or the client registers no tools at all and the user cannot even diagnose it. See RELEASE.md §7.
+
 **claude.ai connectors are not supported**: they authenticate over OAuth, and the bundled MCP Adapter has none (`HttpTransport` gates on `current_user_can()`, i.e. cookies or Application Passwords). Claude Desktop works via the `@automattic/mcp-wordpress-remote` proxy — verified against this endpoint. Don't document a claude.ai path until OAuth exists.
 
 **Capability gate:** the generative abilities use `invocation_generation_capability()` (default `edit_posts`, filter `invocation_generation_capability`) so owners can restrict who spends AI budget. Other abilities gate on the relevant native cap (`upload_files`, `manage_options`, per-post `edit_post`).
